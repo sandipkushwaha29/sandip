@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Student Attendance</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6fa; margin: 0; }
+        .container { max-width: 400px; margin: 40px auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 32px 24px; }
+        h2 { text-align: center; color: #2d3a4b; }
+        form { display: flex; flex-direction: column; gap: 16px; }
+        label { font-weight: bold; color: #2d3a4b; }
+        input { padding: 10px; border-radius: 6px; border: 1px solid #ccc; }
+        button { padding: 12px; border: none; border-radius: 6px; background: #2d7ff9; color: #fff; font-size: 16px; cursor: pointer; }
+        button:hover { background: #1a5fc2; }
+        .back-link { display: block; text-align: center; margin-top: 16px; color: #2d7ff9; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Student Login</h2>
+        <form id="loginForm">
+            <label for="enrollment">Enrollment No</label>
+            <input type="text" id="enrollment" name="enrollment" required>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+            <button type="submit">Login</button>
+        </form>
+        <a href="index.html" class="back-link">Back to Home</a>
+    </div>
+    <script>
+        document.getElementById('loginForm').onsubmit = function(e) {
+            e.preventDefault();
+            const enrollment = document.getElementById('enrollment').value;
+            const password = document.getElementById('password').value;
+            const user = localStorage.getItem('student_' + enrollment);
+            if (user) {
+                const userObj = JSON.parse(user);
+                if (userObj.password === password) {
+                    alert('Login successful!');
+                    window.location.href = 'attendance.html';
+                } else {
+                    alert('Incorrect password.');
+                }
+            } else {
+                alert('User not found. Please register first.');
+            }
+        };
+    </script>
+</body>
+</html>

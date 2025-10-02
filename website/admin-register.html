@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Add Student Registration</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fa url('https://shreshthashiksha.com/wp-content/uploads/2023/07/1489475588phpfCfjEV-e1690541832626.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 0;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('https://shreshthashiksha.com/wp-content/uploads/2023/07/1489475588phpfCfjEV-e1690541832626.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            opacity: 0.15;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 420px;
+            margin: 60px auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(44,62,80,0.10);
+            padding: 36px 28px;
+        }
+        .logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 24px auto;
+            background: #e0e0e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        h2 {
+            text-align: center;
+            color: #2d3a4b;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        label {
+            font-weight: bold;
+            color: #2d3a4b;
+        }
+        input, select {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background: #2d7ff9;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1a5fc2;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 16px;
+            color: #2d7ff9;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <img src="https://shreshthashiksha.com/wp-content/uploads/2023/11/GANDHINAGAR-UNIVERSITY-LOGO-1024x1024.png" alt="Logo" />
+        </div>
+        <h2>Add Student Registration (Admin)</h2>
+        <form id="registerForm">
+            <label for="enrollment">Enrollment No</label>
+            <input type="text" id="enrollment" name="enrollment" required>
+            <label for="phone">Phone No</label>
+            <input type="tel" id="phone" name="phone" required>
+            <label for="program">Program</label>
+            <select id="program" name="program" required>
+                <option value="">Select Program</option>
+                <option value="B.Tech">B.Tech</option>
+                <option value="M.Tech">M.Tech</option>
+            </select>
+            <label for="branch">Branch</label>
+            <select id="branch" name="branch" required>
+                <option value="">Select Branch</option>
+            </select>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+            <button type="submit">Add Student</button>
+        </form>
+        <a href="admin.html" class="back-link">Back to Admin</a>
+    </div>
+    <script>
+        const branchOptions = {
+            "B.Tech": [
+                "Mechanical Engineering",
+                "Civil Engineering",
+                "Electrical Engineering",
+                "Electronics and Communication Engineering",
+                "Computer Engineering",
+                "Information Technology",
+                "Computer Science and Engineering",
+                "Information and Communication Technology",
+                "Cyber Security and Artificial Intelligence"
+            ],
+            "M.Tech": [
+                "Computer Engineering (Software Engineering)",
+                "Mechanical Engineering (CAD/CAM)",
+                "Mechanical Engineering (Thermal)"
+            ]
+        };
+
+        const programSelect = document.getElementById('program');
+        const branchSelect = document.getElementById('branch');
+
+        programSelect.addEventListener('change', function() {
+            const program = this.value;
+            branchSelect.innerHTML = '<option value="">Select Branch</option>';
+            if (branchOptions[program]) {
+                branchOptions[program].forEach(function(branch) {
+                    const option = document.createElement('option');
+                    option.value = branch;
+                    option.textContent = branch;
+                    branchSelect.appendChild(option);
+                });
+            }
+        });
+
+        document.getElementById('registerForm').onsubmit = function(e) {
+            e.preventDefault();
+            // Save registration data to localStorage (for demo; use backend for real app)
+            const enrollment = document.getElementById('enrollment').value;
+            const phone = document.getElementById('phone').value;
+            const program = document.getElementById('program').value;
+            const branch = document.getElementById('branch').value;
+            const password = document.getElementById('password').value;
+            const user = { enrollment, phone, program, branch, password };
+            localStorage.setItem('student_' + enrollment, JSON.stringify(user));
+            alert('Student registration added!');
+            document.getElementById('registerForm').reset();
+        };
+    </script>
+</body>
+</html>

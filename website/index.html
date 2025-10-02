@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance </title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fa url('https://shreshthashiksha.com/wp-content/uploads/2023/07/1489475588phpfCfjEV-e1690541832626.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 0;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('https://shreshthashiksha.com/wp-content/uploads/2023/07/1489475588phpfCfjEV-e1690541832626.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            opacity: 0.15;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+        .container {
+            max-width: 500px;
+            margin: 60px auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 32px 24px;
+            text-align: center;
+        }
+        .logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 24px auto;
+            background: #e0e0e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #888;
+        }
+        h1 {
+            margin-bottom: 16px;
+            color: #2d3a4b;
+        }
+        .btn-group {
+            margin-top: 32px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 6px;
+            background: #2d7ff9;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background: #1a5fc2;
+        }
+        .logo input[type="file"] {
+            display: none;
+        }
+        .logo-label {
+            cursor: pointer;
+            color: #2d7ff9;
+            font-size: 14px;
+            margin-top: 8px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div id="datetime" style="position:fixed; top:18px; right:32px; background:rgba(255,255,255,0.92); padding:12px 24px; border-radius:14px; font-size:17px; color:#1a2940; box-shadow:0 2px 12px rgba(44,62,80,0.10); z-index:10; text-align:right; display:flex; align-items:center; gap:18px; font-family:'Segoe UI',Arial,sans-serif;">
+        <span id="dateIcon" style="font-size:22px; margin-right:8px;">📅</span>
+        <span id="dateText"></span>
+        <span id="timeIcon" style="font-size:22px; margin-left:18px;">⏰</span>
+        <span id="timeText"></span>
+    </div>
+    <div class="container">
+        <div class="logo">
+            <img src="https://shreshthashiksha.com/wp-content/uploads/2023/11/GANDHINAGAR-UNIVERSITY-LOGO-1024x1024.png" alt="Logo" style="width:100px;height:100px;border-radius:50%;object-fit:cover;" />
+        </div>
+        <h1>Student Attendance</h1>
+        <p>Welcome! Please login or register to mark your attendance.</p>
+        <form id="loginForm" style="background:#f8faff; padding:20px; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,0.06); margin-bottom:18px;">
+            <h2 style="text-align:center; color:#2d3a4b;">Student Login</h2>
+            <label for="enrollment" style="font-weight:bold; color:#2d3a4b;">Enrollment No</label>
+            <input type="text" id="enrollment" name="enrollment" required style="width:100%; margin-bottom:12px; padding:10px; border-radius:6px; border:1px solid #ccc;">
+            <label for="password" style="font-weight:bold; color:#2d3a4b;">Password</label>
+            <input type="password" id="password" name="password" required style="width:100%; margin-bottom:16px; padding:10px; border-radius:6px; border:1px solid #ccc;">
+            <button type="submit" class="btn" style="width:100%;">Login</button>
+        </form>
+        <a href="admin.html"><button type="button" class="btn" style="width:100%; margin-top:18px; background:#c0392b;">Admin Login</button></a>
+    </div>
+    <script>
+        // Modern time and date display
+        function pad(n) { return n < 10 ? '0' + n : n; }
+        function updateDateTime() {
+            const now = new Date();
+            const day = pad(now.getDate());
+            const month = now.toLocaleString('default', { month: 'short' });
+            const year = now.getFullYear();
+            const weekday = now.toLocaleString('default', { weekday: 'long' });
+            const dateStr = `${weekday}, ${day} ${month} ${year}`;
+            const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            document.getElementById('dateText').textContent = dateStr;
+            document.getElementById('timeText').textContent = timeStr;
+        }
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+
+        // Student login
+        document.getElementById('loginForm').onsubmit = function(e) {
+            e.preventDefault();
+            const enrollment = document.getElementById('enrollment').value;
+            const password = document.getElementById('password').value;
+            const user = localStorage.getItem('student_' + enrollment);
+            if (user) {
+                const userObj = JSON.parse(user);
+                if (userObj.password === password) {
+                    alert('Login successful!');
+                    localStorage.setItem('current_enrollment', enrollment);
+                    window.location.href = 'attendance.html';
+                } else {
+                    alert('Incorrect password.');
+                }
+            } else {
+                alert('User not found. Please register first.');
+            }
+        };
+
+        // Admin login (demo: username=admin, password=admin123)
+        document.getElementById('adminLoginForm').onsubmit = function(e) {
+            e.preventDefault();
+            const username = document.getElementById('adminUser').value;
+            const password = document.getElementById('adminPass').value;
+            if (username === 'admin' && password === 'admin123') {
+                alert('Admin login successful!');
+                window.location.href = 'admin.html';
+            } else {
+                alert('Incorrect admin credentials.');
+            }
+        };
+    </script>
+</body>
+</html>

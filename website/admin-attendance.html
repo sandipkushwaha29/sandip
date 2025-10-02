@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Mark Student Attendance</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fa url('https://shreshthashiksha.com/wp-content/uploads/2023/07/1489475588phpfCfjEV-e1690541832626.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 0;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('https://shreshthashiksha.com/wp-content/uploads/2023/07/1489475588phpfCfjEV-e1690541832626.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            opacity: 0.15;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+            margin: 60px auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(44,62,80,0.10);
+            padding: 36px 28px;
+        }
+        .logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 24px auto;
+            background: #e0e0e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        h2 {
+            text-align: center;
+            color: #2d3a4b;
+        }
+        label {
+            font-weight: bold;
+            color: #2d3a4b;
+        }
+        select, input[type="date"] {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            margin-bottom: 18px;
+            width: 100%;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 18px;
+        }
+        th, td {
+            padding: 8px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+        th {
+            background: #e0e0e0;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #2d7ff9;
+            text-decoration: none;
+        }
+        .present { color: #27ae60; font-weight: bold; }
+        .absent { color: #c0392b; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <img src="https://shreshthashiksha.com/wp-content/uploads/2023/11/GANDHINAGAR-UNIVERSITY-LOGO-1024x1024.png" alt="Logo" />
+        </div>
+        <h2>Mark Student Attendance (Admin)</h2>
+        <label for="branchSelect">Select Branch</label>
+        <select id="branchSelect">
+            <option value="">-- Select Branch --</option>
+            <option value="Mechanical Engineering">Mechanical Engineering</option>
+            <option value="Civil Engineering">Civil Engineering</option>
+            <option value="Electrical Engineering">Electrical Engineering</option>
+            <option value="Electronics and Communication Engineering">Electronics and Communication Engineering</option>
+            <option value="Computer Engineering">Computer Engineering</option>
+            <option value="Information Technology">Information Technology</option>
+            <option value="Computer Science and Engineering">Computer Science and Engineering</option>
+            <option value="Information and Communication Technology">Information and Communication Technology</option>
+            <option value="Cyber Security and Artificial Intelligence">Cyber Security and Artificial Intelligence</option>
+            <option value="Computer Engineering (Software Engineering)">Computer Engineering (Software Engineering)</option>
+            <option value="Mechanical Engineering (CAD/CAM)">Mechanical Engineering (CAD/CAM)</option>
+            <option value="Mechanical Engineering (Thermal)">Mechanical Engineering (Thermal)</option>
+        </select>
+        <label for="date">Select Date</label>
+        <input type="date" id="date" />
+        <div id="studentTableContainer"></div>
+        <a href="admin-dashboard.html" class="back-link">Back to Dashboard</a>
+    </div>
+    <script>
+        const branchSelect = document.getElementById('branchSelect');
+        const dateInput = document.getElementById('date');
+        const studentTableContainer = document.getElementById('studentTableContainer');
+
+        function renderTable() {
+            const branch = branchSelect.value;
+            const date = dateInput.value;
+            if (!branch || !date) {
+                studentTableContainer.innerHTML = '<span>Select branch and date to view students.</span>';
+                return;
+            }
+            // Get students for branch
+            let students = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('student_')) {
+                    const student = JSON.parse(localStorage.getItem(key));
+                    if (student.branch === branch) {
+                        students.push(student);
+                    }
+                }
+            }
+            if (students.length === 0) {
+                studentTableContainer.innerHTML = '<span>No students found for this branch.</span>';
+                return;
+            }
+            let html = '<table><thead><tr><th>Enrollment No</th><th>Name</th><th>Present</th><th>Absent</th></tr></thead><tbody>';
+            students.forEach(student => {
+                // Attendance key: attendance_{enrollment}
+                let attendance = JSON.parse(localStorage.getItem('attendance_' + student.enrollment) || '[]');
+                const isPresent = attendance.includes(date);
+                html += `<tr><td>${student.enrollment}</td><td>${student.name || '-'}</td>` +
+                    `<td><input type='radio' name='att_${student.enrollment}' value='present' ${isPresent ? 'checked' : ''}></td>` +
+                    `<td><input type='radio' name='att_${student.enrollment}' value='absent' ${!isPresent ? 'checked' : ''}></td></tr>`;
+            });
+            html += '</tbody></table>';
+            html += `<button id='saveAttendance' style='margin-top:16px; padding:10px 24px; background:#2d7ff9; color:#fff; border:none; border-radius:6px; font-size:16px; cursor:pointer;'>Save Attendance</button>`;
+            studentTableContainer.innerHTML = html;
+            document.getElementById('saveAttendance').onclick = function() {
+                students.forEach(student => {
+                    const val = document.querySelector(`input[name='att_${student.enrollment}']:checked`).value;
+                    let attendance = JSON.parse(localStorage.getItem('attendance_' + student.enrollment) || '[]');
+                    if (val === 'present') {
+                        if (!attendance.includes(date)) attendance.push(date);
+                    } else {
+                        attendance = attendance.filter(d => d !== date);
+                    }
+                    localStorage.setItem('attendance_' + student.enrollment, JSON.stringify(attendance));
+                });
+                alert('Attendance saved!');
+            };
+        }
+        branchSelect.addEventListener('change', renderTable);
+        dateInput.addEventListener('change', renderTable);
+    </script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Student Attendance</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fa url('https://shreshthashiksha.com/wp-content/uploads/2023/07/1489475588phpfCfjEV-e1690541832626.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 0;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('https://shreshthashiksha.com/wp-content/uploads/2023/07/1489475588phpfCfjEV-e1690541832626.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            opacity: 0.15;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+            margin: 60px auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(44,62,80,0.10);
+            padding: 36px 28px;
+        }
+        .logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 24px auto;
+            background: #e0e0e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        h2 {
+            text-align: center;
+            color: #2d3a4b;
+        }
+        label {
+            font-weight: bold;
+            color: #2d3a4b;
+        }
+        select {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            margin-bottom: 18px;
+            width: 100%;
+        }
+        .summary {
+            margin-top: 24px;
+            background: #f8faff;
+            border-radius: 8px;
+            padding: 18px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            text-align: center;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #2d7ff9;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="logo">
+                <img src="https://shreshthashiksha.com/wp-content/uploads/2023/11/GANDHINAGAR-UNIVERSITY-LOGO-1024x1024.png" alt="Logo" />
+            </div>
+            <div class="menu" style="position:relative;">
+                <button id="menuBtn" style="background:none; border:none; font-size:32px; cursor:pointer;">&#8942;</button>
+                <div id="menuDropdown" style="display:none; position:absolute; right:0; top:40px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.12); border-radius:8px; min-width:180px; z-index:10;">
+                    <a href="admin-register.html" style="display:block; padding:12px 18px; color:#2d3a4b; text-decoration:none; border-bottom:1px solid #eee;">Add Student Registration</a>
+                    <a href="admin-attendance.html" style="display:block; padding:12px 18px; color:#2d3a4b; text-decoration:none;">Mark Student Attendance</a>
+                </div>
+            </div>
+        </div>
+        <h2>Admin Dashboard</h2>
+        <label for="branchSelect">Select Branch</label>
+        <select id="branchSelect">
+            <option value="">-- Select Branch --</option>
+            <option value="Mechanical Engineering">Mechanical Engineering</option>
+            <option value="Civil Engineering">Civil Engineering</option>
+            <option value="Electrical Engineering">Electrical Engineering</option>
+            <option value="Electronics and Communication Engineering">Electronics and Communication Engineering</option>
+            <option value="Computer Engineering">Computer Engineering</option>
+            <option value="Information Technology">Information Technology</option>
+            <option value="Computer Science and Engineering">Computer Science and Engineering</option>
+            <option value="Information and Communication Technology">Information and Communication Technology</option>
+            <option value="Cyber Security and Artificial Intelligence">Cyber Security and Artificial Intelligence</option>
+            <option value="Computer Engineering (Software Engineering)">Computer Engineering (Software Engineering)</option>
+            <option value="Mechanical Engineering (CAD/CAM)">Mechanical Engineering (CAD/CAM)</option>
+            <option value="Mechanical Engineering (Thermal)">Mechanical Engineering (Thermal)</option>
+        </select>
+        <div class="summary" id="summary">
+            <span>Select a branch to see total students.</span>
+        </div>
+        <a href="admin.html" class="back-link">Back to Admin</a>
+    </div>
+    <script>
+        // Three-dot menu logic
+        const menuBtn = document.getElementById('menuBtn');
+        const menuDropdown = document.getElementById('menuDropdown');
+        menuBtn.onclick = function(e) {
+            e.stopPropagation();
+            menuDropdown.style.display = menuDropdown.style.display === 'block' ? 'none' : 'block';
+        };
+        document.body.onclick = function() {
+            menuDropdown.style.display = 'none';
+        };
+
+        // Branch student count logic
+        const branchSelect = document.getElementById('branchSelect');
+        const summary = document.getElementById('summary');
+        branchSelect.addEventListener('change', function() {
+            const branch = this.value;
+            if (!branch) {
+                summary.innerHTML = '<span>Select a branch to see total students.</span>';
+                return;
+            }
+            // Count students in localStorage for the selected branch
+            let count = 0;
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('student_')) {
+                    const student = JSON.parse(localStorage.getItem(key));
+                    if (student.branch === branch) {
+                        count++;
+                    }
+                }
+            }
+            summary.innerHTML = `<strong>Total Students in <span style='color:#2d7ff9;'>${branch}</span>: </strong> <span style='font-size:22px; color:#c0392b;'>${count}</span>`;
+        });
+    </script>
+</body>
+</html>

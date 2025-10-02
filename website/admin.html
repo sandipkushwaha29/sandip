@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Student Attendance</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fa url('https://shreshthashiksha.com/wp-content/uploads/2023/07/1489475588phpfCfjEV-e1690541832626.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 0;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('https://shreshthashiksha.com/wp-content/uploads/2023/07/1489475588phpfCfjEV-e1690541832626.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            opacity: 0.15;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 400px;
+            margin: 80px auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(44,62,80,0.10);
+            padding: 40px 32px;
+            text-align: center;
+        }
+        .logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 24px auto;
+            background: #e0e0e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        h1 {
+            margin-bottom: 18px;
+            color: #c0392b;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        label {
+            font-weight: bold;
+            color: #2d3a4b;
+            text-align: left;
+        }
+        input {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background: #c0392b;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        button:hover {
+            background: #a93226;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #2d7ff9;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <img src="https://shreshthashiksha.com/wp-content/uploads/2023/11/GANDHINAGAR-UNIVERSITY-LOGO-1024x1024.png" alt="Logo" />
+        </div>
+        <h1>Admin Login</h1>
+        <form id="adminLoginForm">
+            <label for="adminUser">Username</label>
+            <input type="text" id="adminUser" name="adminUser" required>
+            <label for="adminPass">Password</label>
+            <input type="password" id="adminPass" name="adminPass" required>
+            <button type="submit">Login</button>
+        </form>
+        <a href="index.html" class="back-link">Back to Home</a>
+    </div>
+    <script>
+        document.getElementById('adminLoginForm').onsubmit = function(e) {
+            e.preventDefault();
+            const username = document.getElementById('adminUser').value;
+            const password = document.getElementById('adminPass').value;
+            if (username === 'sandip' && password === '12345678') {
+                alert('Admin login successful!');
+                window.location.href = 'admin-dashboard.html';
+            } else {
+                alert('Incorrect admin credentials.');
+            }
+        };
+    </script>
+</body>
+</html>

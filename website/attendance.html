@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance - Student Attendance</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6fa; margin: 0; }
+        .container { max-width: 500px; margin: 40px auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 32px 24px; }
+        h2 { text-align: center; color: #2d3a4b; }
+        form { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+        label { font-weight: bold; color: #2d3a4b; }
+        button { padding: 12px; border: none; border-radius: 6px; background: #2d7ff9; color: #fff; font-size: 16px; cursor: pointer; }
+        button:hover { background: #1a5fc2; }
+        .back-link { display: block; text-align: center; margin-top: 16px; color: #2d7ff9; text-decoration: none; }
+        .records { margin-top: 24px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 8px; border: 1px solid #ccc; text-align: center; }
+        th { background: #e0e0e0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Your Attendance Overview</h2>
+        <div class="records">
+            <h3>Attendance Days</h3>
+            <table id="attendanceTable">
+                <thead>
+                    <tr><th>Date</th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <div id="attendanceSummary" style="margin-top:18px; font-size:18px; color:#2d3a4b;"></div>
+            <div style="margin-top:24px;">
+                <label for="attendanceDate" style="font-weight:bold; color:#2d3a4b;">Check Attendance by Date:</label>
+                <input type="date" id="attendanceDate" />
+                <span id="attendanceStatus" style="margin-left:16px; font-size:17px;"></span>
+            </div>
+        </div>
+        <a href="index.html" class="back-link">Logout</a>
+    </div>
+    <script>
+        // Get current user from login
+        let enrollment = localStorage.getItem('current_enrollment');
+        if (!enrollment) {
+            enrollment = prompt('Session expired. Please enter your enrollment no to view attendance:');
+        }
+        function renderTable() {
+            let records = JSON.parse(localStorage.getItem('attendance_' + enrollment) || '[]');
+            const tbody = document.querySelector('#attendanceTable tbody');
+            tbody.innerHTML = '';
+            records.forEach(date => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${date}</td>`;
+                tbody.appendChild(tr);
+            });
+            // Calculate percentage
+            let totalDays = 0;
+            let presentDays = records.length;
+            // Find all unique attendance dates for this branch (from all students)
+            let branch = null;
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key === 'student_' + enrollment) {
+                    const student = JSON.parse(localStorage.getItem(key));
+                    branch = student.branch;
+                    break;
+                }
+            }
+            let allDates = new Set();
+            if (branch) {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key.startsWith('attendance_')) {
+                        const att = JSON.parse(localStorage.getItem(key));
+                        att.forEach(d => allDates.add(d));
+                    }
+                }
+            }
+            totalDays = allDates.size;
+            let percent = totalDays > 0 ? ((presentDays / totalDays) * 100).toFixed(2) : 'N/A';
+            document.getElementById('attendanceSummary').innerHTML = `<strong>Total Days:</strong> ${totalDays} &nbsp; <strong>Present:</strong> ${presentDays} &nbsp; <strong>Attendance %:</strong> ${percent}`;
+        }
+        renderTable();
+
+        // Date picker attendance check
+        document.getElementById('attendanceDate').addEventListener('change', function() {
+            const date = this.value;
+            let records = JSON.parse(localStorage.getItem('attendance_' + enrollment) || '[]');
+            const statusSpan = document.getElementById('attendanceStatus');
+            if (!date) {
+                statusSpan.textContent = '';
+                return;
+            }
+            if (records.includes(date)) {
+                statusSpan.textContent = 'Present';
+                statusSpan.style.color = '#27ae60';
+            } else {
+                statusSpan.textContent = 'Absent';
+                statusSpan.style.color = '#c0392b';
+            }
+        });
+    </script>
+</body>
+</html>
